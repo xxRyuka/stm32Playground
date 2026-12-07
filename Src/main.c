@@ -42,6 +42,7 @@
 /* Private variables ---------------------------------------------------------*/
 ADC_HandleTypeDef hadc1;
 
+TIM_HandleTypeDef htim2;
 TIM_HandleTypeDef htim3;
 
 /* USER CODE BEGIN PV */
@@ -53,6 +54,7 @@ void SystemClock_Config(void);
 static void MX_GPIO_Init(void);
 static void MX_ADC1_Init(void);
 static void MX_TIM3_Init(void);
+static void MX_TIM2_Init(void);
 /* USER CODE BEGIN PFP */
 
 /* USER CODE END PFP */
@@ -93,12 +95,20 @@ int main(void)
   MX_GPIO_Init();
   MX_ADC1_Init();
   MX_TIM3_Init();
+  MX_TIM2_Init();
   /* USER CODE BEGIN 2 */
   if (HAL_ADCEx_Calibration_Start(&hadc1) != HAL_OK)
   {
     Error_Handler();
   }
+
+  HAL_TIM_Base_Start_IT(&htim2);
+
+
+
   HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_1);
+  uint32_t lastToneChange = HAL_GetTick();
+  uint8_t lowTone = 0;
 
   uint32_t lastAdcTick = HAL_GetTick();
     // Buraso Seperable of Responsiblity xd
@@ -121,6 +131,23 @@ int main(void)
 
 
 
+
+      if (now-lastToneChange>=2000U) {
+        lastToneChange= HAL_GetTick();
+
+        if (lowTone==0) {
+          __HAL_TIM_SET_AUTORELOAD(&htim3,999);
+          __HAL_TIM_SET_COMPARE(&htim3, TIM_CHANNEL_1, 500);
+
+          lowTone= 1;
+        }
+        else {
+          __HAL_TIM_SET_AUTORELOAD(&htim3,499);
+          __HAL_TIM_SET_COMPARE(&htim3, TIM_CHANNEL_1, 250);
+          lowTone=0;
+        }
+
+      }
 
       //burayı hiç anlamadım ben neden pointer mesela fonksiyonlar ne ney ne işe yariyor hiçbirşey anlamadım
       if ((uint32_t)(now-lastAdcTick)>=20) {
@@ -148,7 +175,7 @@ int main(void)
         if ((now - lastLedTick >= blinkPeriodMs)) {
             lastLedTick = now;
 
-            HAL_GPIO_TogglePin(STATUS_LED_GPIO_Port,STATUS_LED_Pin);
+            // HAL_GPIO_TogglePin(STATUS_LED_GPIO_Port,STATUS_LED_Pin);
         }
     }
   /* USER CODE END 3 */
@@ -245,6 +272,51 @@ static void MX_ADC1_Init(void)
 }
 
 /**
+  * @brief TIM2 Initialization Function
+  * @param None
+  * @retval None
+  */
+static void MX_TIM2_Init(void)
+{
+
+  /* USER CODE BEGIN TIM2_Init 0 */
+
+  /* USER CODE END TIM2_Init 0 */
+
+  TIM_ClockConfigTypeDef sClockSourceConfig = {0};
+  TIM_MasterConfigTypeDef sMasterConfig = {0};
+
+  /* USER CODE BEGIN TIM2_Init 1 */
+
+  /* USER CODE END TIM2_Init 1 */
+  htim2.Instance = TIM2;
+  htim2.Init.Prescaler = 7999;
+  htim2.Init.CounterMode = TIM_COUNTERMODE_UP;
+  htim2.Init.Period = 499;
+  htim2.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
+  htim2.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_DISABLE;
+  if (HAL_TIM_Base_Init(&htim2) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  sClockSourceConfig.ClockSource = TIM_CLOCKSOURCE_INTERNAL;
+  if (HAL_TIM_ConfigClockSource(&htim2, &sClockSourceConfig) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  sMasterConfig.MasterOutputTrigger = TIM_TRGO_RESET;
+  sMasterConfig.MasterSlaveMode = TIM_MASTERSLAVEMODE_DISABLE;
+  if (HAL_TIMEx_MasterConfigSynchronization(&htim2, &sMasterConfig) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  /* USER CODE BEGIN TIM2_Init 2 */
+
+  /* USER CODE END TIM2_Init 2 */
+
+}
+
+/**
   * @brief TIM3 Initialization Function
   * @param None
   * @retval None
@@ -268,7 +340,7 @@ static void MX_TIM3_Init(void)
   htim3.Init.CounterMode = TIM_COUNTERMODE_UP;
   htim3.Init.Period = 499;
   htim3.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
-  htim3.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_DISABLE;
+  htim3.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_ENABLE;
   if (HAL_TIM_Base_Init(&htim3) != HAL_OK)
   {
     Error_Handler();
@@ -358,6 +430,16 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin) {
     }
 }
 
+
+void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim) {
+  if (htim->Instance == TIM2)
+  {
+    HAL_GPIO_TogglePin(
+        STATUS_LED_GPIO_Port,
+        STATUS_LED_Pin
+    );
+  }
+}
 /* USER CODE END 4 */
 
 /**
