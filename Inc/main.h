@@ -49,6 +49,8 @@ extern "C" {
 
 /* USER CODE END EM */
 
+void HAL_TIM_MspPostInit(TIM_HandleTypeDef *htim);
+
 /* Exported functions prototypes ---------------------------------------------*/
 void Error_Handler(void);
 
@@ -57,14 +59,12 @@ void Error_Handler(void);
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
-
 #define STATUS_LED_Pin GPIO_PIN_13
 #define STATUS_LED_GPIO_Port GPIOC
-
+#define PASSIVE_BUZZER_Pin GPIO_PIN_6
+#define PASSIVE_BUZZER_GPIO_Port GPIOA
 #define JOY_UP_Pin GPIO_PIN_0
 #define JOY_UP_GPIO_Port GPIOB
-
-
 #define JOY_DOWN_Pin GPIO_PIN_1
 #define JOY_DOWN_GPIO_Port GPIOB
 #define JOY_DOWN_EXTI_IRQn EXTI1_IRQn

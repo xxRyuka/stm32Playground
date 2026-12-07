@@ -7,10 +7,15 @@
       "server": {
         "executable": "C:\\ST\\STM32CubeCLT_1.23.0\\STLink-gdb-server\\bin\\ST-LINK_gdbserver.exe",
         "stm32CubeProgrammerPath": "C:\\ST\\STM32CubeCLT_1.23.0\\STM32CubeProgrammer\\bin",
-        "stLinkFrequencyKHz": 8000
+        "stLinkFrequencyKHz": 950
+      },
+      "device": {
+        "download": "never",
+        "isResetAfterLoad": false
       },
       "gdb": {
-        "persistentSession": false
+        "persistentSession": false,
+        "isLiveWatchesEnabled": true
       }
     }
   ]
